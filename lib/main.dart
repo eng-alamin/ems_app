@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'screens/login_screen.dart';
 import 'services/auth_service.dart';
-import 'screens/unit_screen.dart';
+import 'utils/role_redirect.dart';
 
 void main() {
   runApp(const MyApp());
@@ -13,7 +13,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Monarchy School - Inventory',
+      title: 'Monarchy Education - EMS',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primarySwatch: Colors.blue,
@@ -43,14 +43,21 @@ class _AuthCheckScreenState extends State<AuthCheckScreen> {
 
   Future<void> _checkAuth() async {
     final token = await _authService.getToken();
+    final role = await _authService.getRole();
 
     if (!mounted) return;
 
+    if (token == null) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const LoginScreen()),
+      );
+      return;
+    }
+
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (context) => token != null ? const UnitScreen() : const LoginScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => RoleRedirect.homeFor(role)),
     );
   }
 

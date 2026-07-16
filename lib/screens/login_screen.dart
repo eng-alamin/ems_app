@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
-import 'unit_screen.dart';
+import '../utils/role_redirect.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -16,24 +16,31 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _loading = false;
   String? _error;
 
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
   Future<void> _login() async {
     setState(() {
       _loading = true;
       _error = null;
     });
 
-    final token = await _authService.login(
+    final role = await _authService.login(
       _emailController.text.trim(),
       _passwordController.text,
     );
 
     setState(() => _loading = false);
 
-    if (token != null) {
+    if (role != null) {
       if (!mounted) return;
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const UnitScreen()),
+        MaterialPageRoute(builder: (context) => RoleRedirect.homeFor(role)),
       );
     } else {
       setState(() => _error = 'Email ba password bhul ache');

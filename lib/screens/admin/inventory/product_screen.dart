@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../widgets/app_drawer.dart';
-import '../models/product_model.dart';
-import '../services/product_service.dart';
+import '../../../widgets/drawers/admin_drawer.dart';
+import '../../../models/product_model.dart';
+import '../../../services/inventory/product_service.dart';
 
 class ProductScreen extends StatefulWidget {
   const ProductScreen({super.key});
@@ -132,7 +132,7 @@ class _ProductScreenState extends State<ProductScreen> {
                     categoryId == null ||
                     purchaseUnitId == null ||
                     salesUnitId == null) {
-                  _showError('Shob field thik moto pূরon koro');
+                  _showError('Shob field thik moto purbon koro');
                   return;
                 }
 
@@ -188,6 +188,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 Navigator.pop(context);
                 _loadAll();
               } catch (e) {
+                if (!context.mounted) return;
                 Navigator.pop(context);
                 _showError('Delete korte parlam na');
               }
@@ -203,7 +204,7 @@ class _ProductScreenState extends State<ProductScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Inventory Products')),
-      drawer: const AppDrawer(currentRoute: 'products'),
+      drawer: const AdminDrawer(currentRoute: 'admin/products'),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(

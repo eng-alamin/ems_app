@@ -1,32 +1,32 @@
 import 'package:flutter/material.dart';
-import '../widgets/app_drawer.dart';
-import '../models/category_model.dart';
-import '../services/category_service.dart';
+import '../../../widgets/drawers/admin_drawer.dart';
+import '../../../models/unit_model.dart';
+import '../../../services/inventory/unit_service.dart';
 
-class CategoryScreen extends StatefulWidget {
-  const CategoryScreen({super.key});
+class UnitScreen extends StatefulWidget {
+  const UnitScreen({super.key});
 
   @override
-  State<CategoryScreen> createState() => _CategoryScreenState();
+  State<UnitScreen> createState() => _UnitScreenState();
 }
 
-class _CategoryScreenState extends State<CategoryScreen> {
-  final CategoryService _service = CategoryService();
-  List<CategoryModel> _categories = [];
+class _UnitScreenState extends State<UnitScreen> {
+  final UnitService _service = UnitService();
+  List<UnitModel> _units = [];
   bool _loading = true;
 
   @override
   void initState() {
     super.initState();
-    _loadCategories();
+    _loadUnits();
   }
 
-  Future<void> _loadCategories() async {
+  Future<void> _loadUnits() async {
     setState(() => _loading = true);
     try {
-      final categories = await _service.getCategories();
+      final units = await _service.getUnits();
       setState(() {
-        _categories = categories;
+        _units = units;
         _loading = false;
       });
     } catch (e) {
@@ -41,16 +41,16 @@ class _CategoryScreenState extends State<CategoryScreen> {
     );
   }
 
-  void _openForm({CategoryModel? category}) {
-    final controller = TextEditingController(text: category?.name ?? '');
+  void _openForm({UnitModel? unit}) {
+    final controller = TextEditingController(text: unit?.name ?? '');
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(category == null ? 'Nuton Category' : 'Category Edit'),
+        title: Text(unit == null ? 'Nuton Unit' : 'Unit Edit'),
         content: TextField(
           controller: controller,
-          decoration: const InputDecoration(labelText: 'Category Name'),
+          decoration: const InputDecoration(labelText: 'Unit Name'),
         ),
         actions: [
           TextButton(
@@ -63,13 +63,14 @@ class _CategoryScreenState extends State<CategoryScreen> {
               if (name.isEmpty) return;
 
               try {
-                if (category == null) {
-                  await _service.createCategory(name);
+                if (unit == null) {
+                  await _service.createUnit(name);
                 } else {
-                  await _service.updateCategory(category.id, name);
+                  await _service.updateUnit(unit.id, name);
                 }
+                if (!context.mounted) return;
                 Navigator.pop(context);
-                _loadCategories();
+                _loadUnits();
               } catch (e) {
                 _showError('Save korte parlam na');
               }
@@ -81,12 +82,12 @@ class _CategoryScreenState extends State<CategoryScreen> {
     );
   }
 
-  void _confirmDelete(CategoryModel category) {
+  void _confirmDelete(UnitModel unit) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete korte chao?'),
-        content: Text('"${category.name}" delete hoye jabe.'),
+        content: Text('"${unit.name}" delete hoye jabe.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -95,10 +96,12 @@ class _CategoryScreenState extends State<CategoryScreen> {
           TextButton(
             onPressed: () async {
               try {
-                await _service.deleteCategory(category.id);
+                await _service.deleteUnit(unit.id);
+                if (!context.mounted) return;
                 Navigator.pop(context);
-                _loadCategories();
+                _loadUnits();
               } catch (e) {
+                if (!context.mounted) return;
                 Navigator.pop(context);
                 _showError('Delete korte parlam na');
               }
@@ -113,28 +116,28 @@ class _CategoryScreenState extends State<CategoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Inventory Categories')),
-      drawer: const AppDrawer(currentRoute: 'categories'),
+      appBar: AppBar(title: const Text('Inventory Units')),
+      drawer: const AdminDrawer(currentRoute: 'admin/units'),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
-              onRefresh: _loadCategories,
+              onRefresh: _loadUnits,
               child: ListView.builder(
-                itemCount: _categories.length,
+                itemCount: _units.length,
                 itemBuilder: (context, index) {
-                  final category = _categories[index];
+                  final unit = _units[index];
                   return ListTile(
-                    title: Text(category.name),
+                    title: Text(unit.name),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
                           icon: const Icon(Icons.edit, size: 20),
-                          onPressed: () => _openForm(category: category),
+                          onPressed: () => _openForm(unit: unit),
                         ),
                         IconButton(
                           icon: const Icon(Icons.delete, size: 20, color: Colors.red),
-                          onPressed: () => _confirmDelete(category),
+                          onPressed: () => _confirmDelete(unit),
                         ),
                       ],
                     ),
