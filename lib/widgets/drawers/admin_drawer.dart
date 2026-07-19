@@ -15,6 +15,23 @@ import '../../screens/admin/employee/employee_list_screen.dart';
 import '../../screens/admin/employee/department_screen.dart';
 import '../../screens/admin/employee/designation_screen.dart';
 
+import '../../screens/admin/academic/session_screen.dart';
+import '../../screens/admin/academic/group_screen.dart';
+import '../../screens/admin/academic/subject_screen.dart';
+import '../../screens/admin/academic/section_screen.dart';
+import '../../screens/admin/academic/class_screen.dart';
+import '../../screens/admin/academic/class_assign_screen.dart';
+import '../../screens/admin/academic/class_schedule_list_screen.dart';
+import '../../screens/admin/academic/class_schedule_create_screen.dart';
+import '../../screens/admin/academic/teacher_schedule_screen.dart';
+
+import '../../screens/admin/parent/parent_list_screen.dart';
+import '../../screens/admin/parent/parent_form_screen.dart';
+
+import '../../../screens/admin/student/student_list_screen.dart';
+import '../../../screens/admin/homework/homework_list_screen.dart';
+import '../../../screens/admin/event/event_list_screen.dart';
+
 class AdminDrawer extends StatelessWidget {
   final String currentRoute;
 
@@ -57,13 +74,17 @@ class AdminDrawer extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 14),
-                const Expanded(
+                // Fixed: Flexible + ellipsis so long text never overflows
+                // the header Row on narrow drawer widths.
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
-                    children: [
+                    children: const [
                       Text(
                         'EMS',
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 22,
@@ -74,6 +95,8 @@ class AdminDrawer extends StatelessWidget {
                       SizedBox(height: 2),
                       Text(
                         'Admin Panel',
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
                         style: TextStyle(
                           color: Colors.white70,
                           fontSize: 12,
@@ -180,13 +203,87 @@ class AdminDrawer extends StatelessWidget {
                     ),
                   ],
                 ),
+                _buildExpansionGroup(
+                  context,
+                  icon: Icons.people,
+                  label: 'Academic',
+                  children: [
+                    _buildTile(
+                      context,
+                      icon: Icons.badge,
+                      label: 'Sessions',
+                      route: 'admin/academic/sessions',
+                      screen: SessionScreen(),
+                    ),
+                    _buildTile(
+                      context,
+                      icon: Icons.badge,
+                      label: 'Class Setup',
+                      route: 'admin/academic/classes',
+                      screen: const ClassScreen(),
+                    ),
+                    _buildTile(
+                      context,
+                      icon: Icons.badge,
+                      label: 'Class Assign',
+                      route: 'admin/academic/class-assigns',
+                      screen: const ClassAssignScreen(),
+                    ),
+                    _buildTile(
+                      context,
+                      icon: Icons.badge,
+                      label: 'Class Schedules',
+                      route: 'admin/academic/class-schedules',
+                      screen: const ClassScheduleListScreen(),
+                    ),
+                    _buildTile(
+                      context,
+                      icon: Icons.badge,
+                      label: 'Teacher Schedule',
+                      route: 'admin/academic/teacher-schedules',
+                      screen: const TeacherScheduleScreen(),
+                    ),
+                  ],
+                ),
+                _buildTile(
+                  context,
+                  icon: Icons.badge,
+                  label: 'Parents',
+                  route: 'admin/parents',
+                  screen: const ParentListScreen(),
+                ),
+                _buildTile(
+                  context,
+                  icon: Icons.badge,
+                  label: 'Students',
+                  route: 'admin/students',
+                  screen: const StudentListScreen(),
+                ),
+                _buildTile(
+                  context,
+                  icon: Icons.badge,
+                  label: 'Homeworks',
+                  route: 'admin/homeworks',
+                  screen: const HomeworkListScreen(),
+                ),
+                _buildTile(
+                  context,
+                  icon: Icons.badge,
+                  label: 'Events',
+                  route: 'admin/events',
+                  screen: const EventListScreen(),
+                ),
               ],
             ),
           ),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.logout, color: Colors.red),
-            title: const Text('Logout', style: TextStyle(color: Colors.red)),
+            title: const Text(
+              'Logout',
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: Colors.red),
+            ),
             onTap: () async {
               await AuthService().logout();
               if (!context.mounted) return;
@@ -215,6 +312,8 @@ class AdminDrawer extends StatelessWidget {
         leading: Icon(icon, color: Colors.grey[700]),
         title: Text(
           label,
+          overflow: TextOverflow.ellipsis,
+          maxLines: 1,
           style: const TextStyle(
             color: Colors.black87,
             fontWeight: FontWeight.w600,
@@ -239,6 +338,8 @@ class AdminDrawer extends StatelessWidget {
       leading: Icon(icon, color: isActive ? Colors.blue : Colors.grey[700]),
       title: Text(
         label,
+        overflow: TextOverflow.ellipsis,
+        maxLines: 1,
         style: TextStyle(
           color: isActive ? Colors.blue : Colors.black87,
           fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,

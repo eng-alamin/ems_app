@@ -7,6 +7,14 @@ class ApiConfig {
 
   static const String baseUrl = isDevelopment ? _devUrl : _prodUrl;
 
+  static String get storageBaseUrl {
+    const apiSuffix = '/api';
+    if (baseUrl.endsWith(apiSuffix)) {
+      return baseUrl.substring(0, baseUrl.length - apiSuffix.length);
+    }
+    return baseUrl;
+  }
+
   static Map<String, String> headers(
     String? token, {
     bool isMultipart = false,
@@ -15,8 +23,6 @@ class ApiConfig {
       'Accept': 'application/json',
     };
 
-    // Multipart request হলে Content-Type সেট করা যাবে না।
-    // http.MultipartRequest নিজেই এটি সেট করে।
     if (!isMultipart) {
       headers['Content-Type'] = 'application/json';
     }
